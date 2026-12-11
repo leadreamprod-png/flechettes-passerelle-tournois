@@ -18,8 +18,17 @@
 <script src="js/qr.js"></script>
 <script src="js/tv.js"></script>
 <script>
+/* Mise à jour automatique : dès qu'une nouvelle version est installée, la page se recharge une fois. */
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+      window.OCHE_SW = reg;
+      reg.update().catch(function () {});
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reg.update().catch(function () {}); });
+    }).catch(function () {});
+    var hadController = !!navigator.serviceWorker.controller, reloaded = false; // première visite : pas de rechargement
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (!hadController || reloaded) return; reloaded = true; location.reload(); });
+  });
 }
 </script>
 </body>

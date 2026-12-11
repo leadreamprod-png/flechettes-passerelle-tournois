@@ -1,49 +1,49 @@
 {
-  "date": "2026-12-11T01:05:59.004Z",
+  "date": "2026-12-11T01:19:02.968Z",
   "browser": "Chrome headless",
-  "passed": 19,
+  "passed": 20,
   "failed": 0,
   "results": [
     {
       "name": "iPhone : accueil sans erreur, 9 modes affichés, pas de débordement horizontal",
       "ok": true,
-      "ms": 533
+      "ms": 438
     },
     {
       "name": "iPhone : partie 501 complète via la cible tactile, annulation, persistance après rechargement",
       "ok": true,
-      "ms": 1668
+      "ms": 1705
     },
     {
       "name": "iPhone : les 9 modes démarrent et acceptent une saisie (clavier inclus)",
       "ok": true,
-      "ms": 4121
+      "ms": 3964
     },
     {
       "name": "Navigation : bouton ‹ Retour visible en haut de chaque fenêtre, retour Safari reste dans l’app",
       "ok": true,
-      "ms": 1086
+      "ms": 1119
     },
     {
       "name": "Erreurs de saisie : code TV invalide, 4e fléchette refusée, nom vide remplacé",
       "ok": true,
-      "ms": 472
+      "ms": 490
     },
     {
       "name": "mesure : latence iPhone → TV (banc local)",
       "ok": true,
-      "ms": 145,
-      "info": "145 ms"
+      "ms": 139,
+      "info": "139 ms"
     },
     {
       "name": "Synchronisation iPhone → TV entre deux navigateurs (code à 6 chiffres)",
       "ok": true,
-      "ms": 7608
+      "ms": 7526
     },
     {
       "name": "Coupure réseau : panne serveur 5 s pendant le jeu, reconnexion automatique des deux côtés",
       "ok": true,
-      "ms": 6280
+      "ms": 6287
     },
     {
       "name": "Coupure réseau côté iPhone (mode avion simulé) puis retour",
@@ -53,47 +53,47 @@
     {
       "name": "TV : rechargement de la page → même code, état restauré immédiatement",
       "ok": true,
-      "ms": 124
+      "ms": 112
     },
     {
       "name": "Sécurité : un autre téléphone ne peut pas écrire sur une session déjà prise",
       "ok": true,
-      "ms": 10
+      "ms": 9
     },
     {
       "name": "Legs : fin de leg affichée sur la TV, leg suivant",
       "ok": true,
-      "ms": 429
+      "ms": 384
     },
     {
       "name": "Cricket affiché sur la TV (tableau des marques)",
       "ok": true,
-      "ms": 223
+      "ms": 204
     },
     {
       "name": "Écrans TV : 1280×720, 1920×1080, 3840×2160 et 10 joueurs sans débordement",
       "ok": true,
-      "ms": 535
+      "ms": 511
     },
     {
       "name": "Spectateur : la page TV en mode « watch » s’affiche sur un téléphone",
       "ok": true,
-      "ms": 344
+      "ms": 328
     },
     {
       "name": "Tournoi : 3 joueurs (exempt), match joué, vainqueur propagé, annulation retirée du tableau",
       "ok": true,
-      "ms": 556
+      "ms": 601
     },
     {
       "name": "Mode local sans serveur : iPhone → onglet TV du même navigateur (BroadcastChannel)",
       "ok": true,
-      "ms": 843
+      "ms": 756
     },
     {
       "name": "Hors connexion : après une visite, l’app et l’écran TV se rechargent sans réseau (service worker)",
       "ok": true,
-      "ms": 1163
+      "ms": 1111
     },
     {
       "name": "Aucune dépendance au Mac mini ni au réseau local dans les fichiers de production",
@@ -103,7 +103,12 @@
     {
       "name": "Caméra (simulée) : calibration 4 points, 3 fléchettes détectées et saisies, retrait → joueur suivant",
       "ok": true,
-      "ms": 15281
+      "ms": 15096
+    },
+    {
+      "name": "Mise à jour : nouvelle version reçue en 1 rechargement malgré un cache HTTP de 10 min (comme GitHub Pages)",
+      "ok": true,
+      "ms": 1512
     }
   ]
 }

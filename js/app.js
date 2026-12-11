@@ -422,7 +422,8 @@
         <input id="dburl" class="field" style="margin-top:10px" placeholder="https://xxx-default-rtdb.europe-west1.firebasedatabase.app" value="${esc(p.dbUrl)}" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button class="btn full" style="margin-top:8px" data-a="dbsave">Enregistrer l’adresse</button></section>
       <section class="panel"><h3>Données</h3><button class="btn full" data-a="export">Exporter une sauvegarde (.json)</button><label class="btn full" style="margin-top:8px">Importer une sauvegarde<input type="file" id="imp" accept="application/json,.json" hidden></label><button class="btn danger full" style="margin-top:8px" data-a="wipe">Tout effacer</button></section>
-      <div class="foot">OCHE v2.0.2 · <a style="color:var(--muted)" href="tv.html">écran TV</a></div></main>`;
+      <section class="panel"><h3>Version</h3><div class="row"><span>Installée</span><strong>2.0.3</strong></div><button class="btn full" data-a="update">Rechercher une mise à jour</button></section>
+      <div class="foot">OCHE v2.0.3 · <a style="color:var(--muted)" href="tv.html">écran TV</a></div></main>`;
   }
 
   function render() {
@@ -641,6 +642,12 @@
       case 'pref': state.prefs[v] = !state.prefs[v]; save(); render(); if (v === 'voice' && state.prefs.voice) say('Annonces activées'); break;
       case 'dbsave': { const u = ($('#dburl').value || '').trim(); if (u && !/^(https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)|http:\/\/(localhost|127\.0\.0\.1):\d+)\/?$/i.test(u)) { toast('Adresse Firebase invalide (https://…firebasedatabase.app)'); return; } state.prefs.dbUrl = u; save(); if (pub && state.tv.code) tvConnect(state.tv.code); toast(u ? 'Adresse enregistrée' : 'Adresse effacée'); render(); break; }
       case 'export': exportData(); break;
+      case 'update': {
+        const reg = window.OCHE_SW; toast('Recherche de mise à jour…');
+        if (!reg) { location.reload(); break; }
+        reg.update().then(() => { if (!reg.installing && !reg.waiting) { toast('Vous avez la dernière version'); } }).catch(() => toast('Pas de réseau : réessayez plus tard'));
+        break;
+      }
       case 'wipe': if (confirm('Effacer profils, historique, tournoi et partie en cours sur cet appareil ?')) { tvDisconnect(); state = defaults(); save(true); render(); } break;
       case 'renp': { const p = state.profiles.find(x => x.id === v); const n = p && prompt('Nouveau nom', p.name); if (n && n.trim()) { p.name = n.trim().slice(0, 24); save(); render(); } break; }
       case 'delp': { const p = state.profiles.find(x => x.id === v); if (p && confirm('Supprimer le profil « ' + p.name + ' » ? L’historique est conservé.')) { state.profiles = state.profiles.filter(x => x.id !== v); save(); render(); } break; }

@@ -44,7 +44,7 @@ docs/                    installation, architecture, maintenance, rapport de tes
 
 ```bash
 npm test            # 28 tests : règles + détection caméra (Node ≥ 18, aucune dépendance)
-npm run test:e2e    # 19 scénarios navigateur (nécessite Playwright + Chrome)
+npm run test:e2e    # 20 scénarios navigateur (nécessite Playwright + Chrome)
 ```
 
 Résultats détaillés : [docs/RAPPORT_TESTS.md](docs/RAPPORT_TESTS.md).

@@ -98,7 +98,7 @@ function createMock({ port = 9090, keepAliveMs = 2000 } = {}) {
   return new Promise(r => server.listen(port, '127.0.0.1', () => r({ server, url: 'http://127.0.0.1:' + port, close: () => { for (const s of streams) s.res.destroy(); server.close(); }, dump: () => data })));
 }
 
-function createStatic({ port = 8080, dir }) {
+function createStatic({ port = 8080, dir, maxAge = 0 }) {
   const fs = require('fs'), path = require('path');
   const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.svg': 'image/svg+xml' };
   const server = http.createServer((req, res) => {
@@ -108,7 +108,7 @@ function createStatic({ port = 8080, dir }) {
     if (!f.startsWith(dir)) { res.writeHead(403); res.end(); return; }
     fs.readFile(f, (err, buf) => {
       if (err) { res.writeHead(404); res.end('not found'); return; }
-      res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+      res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream', 'Cache-Control': maxAge ? 'max-age=' + maxAge : 'no-cache' });
       res.end(buf);
     });
   });

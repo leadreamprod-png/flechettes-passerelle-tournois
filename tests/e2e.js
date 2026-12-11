@@ -376,6 +376,25 @@ const act = async (page, a, v) => {
     await cb.close();
   });
 
+  await run('Mise à jour : nouvelle version reçue en 1 rechargement malgré un cache HTTP de 10 min (comme GitHub Pages)', async () => {
+    const os = require('os');
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'oche-deploy-'));
+    for (const f of ['index.html', 'tv.html', 'sw.js', 'manifest.webmanifest']) fs.copyFileSync(path.join(ROOT, f), path.join(tmp, f));
+    for (const d of ['js', 'css', 'icons']) fs.cpSync(path.join(ROOT, d), path.join(tmp, d), { recursive: true });
+    const srv = await createStatic({ port: 8083, dir: tmp, maxAge: 600 });
+    const ctx = await browser.newContext(IPHONE); const page = await ctx.newPage();
+    await page.goto(srv.url + '/index.html');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await act(page, 'go', 'settings');
+    assert.match(await page.locator('.foot').innerText(), /v2\.0\.3/);
+    // « déploiement » d'une nouvelle version
+    const bump = (f, a, b) => { const p = path.join(tmp, f); fs.writeFileSync(p, fs.readFileSync(p, 'utf8').split(a).join(b)); };
+    bump('sw.js', 'oche-v2.0.3', 'oche-v9.9.9'); bump('js/app.js', 'v2.0.3', 'v9.9.9');
+    await page.reload();
+    await waitFor(async () => /v9\.9\.9/.test(await page.locator('.foot').innerText()), 15000, 250);
+    await ctx.close(); srv.close();
+  });
+
   if (tvCtx) await tvCtx.close(); if (phoneCtx) await phoneCtx.close();
   await browser.close(); mock.close(); web.close();
   const ok = results.filter(r => r.ok && !r.info).length, ko = results.filter(r => !r.ok).length;

@@ -8,7 +8,7 @@ Date : 11 décembre 2026 · Environnement : Node 22, Chrome 158 headless (Linux)
 |---|---|
 | Tests automatisés des règles (`npm test`) | **23 / 23 réussis** |
 | Tests de la détection caméra sur images synthétiques | **5 / 5 réussis** · précision 98,7 % sur 149 lancers simulés |
-| Tests de bout en bout navigateur (`npm run test:e2e`) | **19 / 19 réussis** |
+| Tests de bout en bout navigateur (`npm run test:e2e`) | **20 / 20 réussis** |
 | Latence iPhone → TV mesurée sur banc local | ~135 ms (hors réseau Internet réel) |
 | Tests sur matériel réel (iPhone, TV, Firebase réel) | **non réalisés — voir la liste ci-dessous** |
 
@@ -39,6 +39,7 @@ Date : 11 décembre 2026 · Environnement : Node 22, Chrome 158 headless (Linux)
 | Rechargement TV : même code, état restauré | ✔ |
 | Sécurité : écriture d'un 2e téléphone refusée, clé illisible, liste des sessions refusée, aucun secret dans le code | ✔ |
 | Fin de leg visible sur TV, leg suivant | ✔ |
+| Mise à jour reçue en un rechargement malgré un cache HTTP de 10 min (comme GitHub Pages) | ✔ |
 | Caméra simulée (vidéo .y4m injectée dans Chrome) : calibration 4 points, T20 · T10 · Bull détectés et saisis, retrait → joueur suivant | ✔ |
 | Navigation : « ‹ Retour » toujours visible en haut des fenêtres, retour Safari et touche Échap restent dans l’app | ✔ |
 | Cricket : tableau des marques sur TV | ✔ |
