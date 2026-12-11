@@ -233,7 +233,25 @@
     el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
   }
   let modal = null; // {type}
-  function go(view) { state.view = view; modal = null; save(); render(); window.scrollTo(0, 0); }
+  // Navigation : chaque écran et chaque fenêtre ajoute une entrée d'historique,
+  // pour que le bouton retour de Safari / Android et le geste retour restent dans l'app.
+  function go(view, fromPop) {
+    if (!fromPop && view !== state.view) { try { history.pushState({ oche: 1, view }, ''); } catch (_) {} }
+    state.view = view; modal = null; save(); render(); window.scrollTo(0, 0);
+  }
+  function openModal(m) { modal = m; try { history.pushState({ oche: 1, view: state.view, modal: m.type }, ''); } catch (_) {} render(); }
+  function closeModal() { if (!modal) return; if (history.state && history.state.modal) history.back(); else { modal = null; render(); } }
+  function back() {
+    if (modal) { closeModal(); return; }
+    if (history.state && history.state.oche && history.length > 1 && state.view !== 'home') { history.back(); return; }
+    go('home');
+  }
+  window.addEventListener('popstate', e => {
+    const st = e.state || {};
+    if (modal && !st.modal) { modal = null; render(); return; }
+    go(st.view || 'home', true);
+  });
+  function mhead(title) { return `<div class="mhead"><button class="ibtn" data-a="close" aria-label="Retour">‹ Retour</button><span class="eyebrow">${esc(title)}</span><button class="ibtn" data-a="close" aria-label="Fermer">✕</button></div>`; }
 
   function board() {
     const C = 160;
@@ -262,7 +280,7 @@
     return `<div class="mults">${[1, 2, 3].map(m => `<button data-a="mult" data-v="${m}" class="${state.mult === m ? 'on' : ''}">${['Simple', 'Double', 'Triple'][m - 1]}</button>`).join('')}</div><div class="keys">${k}</div>`;
   }
   function header(back) {
-    return `<header class="bar">${back ? `<button class="ibtn" data-a="go" data-v="${back}" aria-label="Retour">‹</button>` : `<div class="logo"><i></i>OCHE<b>.</b></div>`}
+    return `<header class="bar">${back ? `<button class="ibtn" data-a="back" aria-label="Retour">‹ Retour</button>` : `<div class="logo"><i></i>OCHE<b>.</b></div>`}
       <div style="display:flex;gap:6px"><button class="tvpill" data-a="tv" data-tvpill aria-label="Écran TV"></button><button class="ibtn" data-a="go" data-v="settings" aria-label="Réglages">⚙</button></div></header>`;
   }
 
@@ -334,7 +352,7 @@
     </main>`;
   }
   function statsModal(g) {
-    return `<div class="shade" data-a="close"><div class="modal" style="text-align:left" data-stop><div class="eyebrow">Statistiques de la partie</div>
+    return `<div class="shade" data-a="close"><div class="modal" style="text-align:left" data-stop>${mhead('Statistiques de la partie')}
       ${g.players.map(p => `<div class="panel" style="margin:10px 0"><h3 style="color:var(--ink)">${esc(p.name)}</h3>
         <div class="row"><span>Score</span><strong>${esc(E.scoreLine(g, p))}</strong></div>
         <div class="row"><span>Fléchettes</span><strong>${p.stats.darts}</strong></div>
@@ -345,7 +363,7 @@
   function tvModal() {
     const db = dbUrl();
     const connected = !!pub;
-    return `<div class="shade"><div class="modal"><div class="eyebrow">Écran TV</div><h2>Afficher sur la TV</h2>
+    return `<div class="shade" data-a="close"><div class="modal" data-stop>${mhead('Écran TV')}<h2>Afficher sur la TV</h2>
       ${db ? `<p>1. Sur la TV, ouvrez le navigateur à l’adresse :<br><b style="color:var(--ink);-webkit-user-select:all;user-select:all">${esc(tvPageUrl().replace(/^https?:\/\//, ''))}</b><br>2. Saisissez ici le code à 6 chiffres affiché sur la TV.</p>
         <input id="tvcode" class="field code-in" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="000000" value="${esc(state.tv.code)}" autocomplete="off">
         <button class="btn primary big" data-a="tvgo">${connected ? 'Changer de TV' : 'Connecter'}</button>`
@@ -404,7 +422,7 @@
         <input id="dburl" class="field" style="margin-top:10px" placeholder="https://xxx-default-rtdb.europe-west1.firebasedatabase.app" value="${esc(p.dbUrl)}" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button class="btn full" style="margin-top:8px" data-a="dbsave">Enregistrer l’adresse</button></section>
       <section class="panel"><h3>Données</h3><button class="btn full" data-a="export">Exporter une sauvegarde (.json)</button><label class="btn full" style="margin-top:8px">Importer une sauvegarde<input type="file" id="imp" accept="application/json,.json" hidden></label><button class="btn danger full" style="margin-top:8px" data-a="wipe">Tout effacer</button></section>
-      <div class="foot">OCHE v2.0.0 · <a style="color:var(--muted)" href="tv.html">écran TV</a></div></main>`;
+      <div class="foot">OCHE v2.0.1 · <a style="color:var(--muted)" href="tv.html">écran TV</a></div></main>`;
   }
 
   function render() {
@@ -461,9 +479,10 @@
       case 'fill': { const g = state.game; if (!E.canThrow(g)) return; snapshot(); while (E.canThrow(g) && g.turn.shots.length < 3) E.throwDart(g, { s: 0, m: 1 }); afterAction(); break; }
       case 'undo': undo(); break;
       case 'replay': replay(); break;
-      case 'stats': modal = { type: 'stats' }; render(); break;
-      case 'close': modal = null; render(); break;
-      case 'tv': modal = { type: 'tv' }; render(); setTimeout(() => { const i = $('#tvcode'); if (i && !i.value) i.focus(); }, 50); break;
+      case 'stats': openModal({ type: 'stats' }); break;
+      case 'close': closeModal(); break;
+      case 'back': back(); break;
+      case 'tv': openModal({ type: 'tv' }); setTimeout(() => { const i = $('#tvcode'); if (i && !i.value) i.focus(); }, 50); break;
       case 'tvgo': { const c = ($('#tvcode').value || '').replace(/\D/g, ''); if (!Sync.validCode(c)) { toast('Le code TV comporte 6 chiffres'); return; } tvConnect(c); modal = null; render(); toast('TV connectée · code ' + c); break; }
       case 'tvlocal': tvConnect('local'); modal = null; render(); toast('Mode local : ouvrez l’écran TV sur cet appareil'); break;
       case 'tvoff': tvDisconnect(); modal = null; render(); break;
@@ -496,6 +515,7 @@
     if (t.dataset.f === 'tplayers' && state.tdraft) { state.tdraft.players = t.value; save(); }
   });
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { back(); return; }
     if (state.view !== 'game' || e.target.matches('input,textarea')) return;
     if (e.key === 'Enter') nextTurn();
     else if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); undo(); }
@@ -503,6 +523,7 @@
 
   /* ---------------- démarrage ---------------- */
   load();
+  try { history.replaceState({ oche: 1, view: state.view }, ''); } catch (_) {}
   if (state.game) lastSeq = state.game.seq || 0;
   if (state.tv && state.tv.code) tvConnect(state.tv.code);
   render();

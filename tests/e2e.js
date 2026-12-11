@@ -31,7 +31,10 @@ async function waitFor(fn, ms = 8000, step = 100) {
   throw new Error('délai dépassé' + (last ? ' : ' + last.message : ''));
 }
 const dart = (page, d) => page.locator(`[data-d="${d}"]`).first().dispatchEvent('click');
-const act = (page, a, v) => page.locator(v === undefined ? `[data-a="${a}"]` : `[data-a="${a}"][data-v="${v}"]`).first().click();
+const act = async (page, a, v) => {
+  if (a === 'go' && v === 'home' && !(await page.locator('[data-a="go"][data-v="home"]').count())) return page.locator('[data-a="back"]').first().click();
+  return page.locator(v === undefined ? `[data-a="${a}"]` : `[data-a="${a}"][data-v="${v}"]`).first().click();
+};
 
 (async () => {
   const mock = await createMock({ port: 9090, keepAliveMs: 1500 });
@@ -106,6 +109,42 @@ const act = (page, a, v) => page.locator(v === undefined ? `[data-a="${a}"]` : `
       await act(page, 'fill'); await act(page, 'next');
     }
     await page.screenshot({ path: path.join(OUT, 'iphone-bermuda.png'), fullPage: true });
+    assert.deepEqual(errs, []);
+    await ctx.close();
+  });
+
+  await run('Navigation : bouton ‹ Retour visible en haut de chaque fenêtre, retour Safari reste dans l’app', async () => {
+    const ctx = await browser.newContext(IPHONE); const page = await ctx.newPage(); const errs = []; watchErrors(page, errs);
+    await page.goto(APP);
+    await act(page, 'mode', 'x01');
+    assert.equal(await page.locator('[data-a="back"]').count(), 1, 'retour sur l’écran de réglage');
+    await page.goBack();
+    assert.equal(await page.locator('.mode').count(), 9, 'retour Safari → accueil');
+    await page.goForward();
+    await act(page, 'start');
+    for (let i = 0; i < 3; i++) await dart(page, '20,1');
+    await act(page, 'stats');
+    const b = page.locator('.mhead [data-a="close"]').first();
+    const box = await b.boundingBox();
+    assert.ok(box && box.y >= 0 && box.y < 844, 'bouton retour visible sans défiler');
+    await page.locator('.modal').evaluate(el => { el.scrollTop = 9999; });
+    const box2 = await b.boundingBox();
+    assert.ok(box2 && box2.y >= 0 && box2.y < 844, 'bouton retour reste visible après défilement');
+    await b.click();
+    assert.equal(await page.locator('.modal').count(), 0, 'fenêtre fermée');
+    await act(page, 'stats'); await page.goBack();
+    assert.equal(await page.locator('.modal').count(), 0, 'retour Safari ferme la fenêtre');
+    assert.equal(await page.locator('svg.board').count(), 1, 'et reste dans la partie');
+    await act(page, 'tv');
+    assert.equal(await page.locator('.mhead').count(), 1, 'fenêtre TV avec retour');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.modal').count(), 0);
+    for (const v of ['profiles', 'history', 'settings', 'tournament']) {
+      await page.evaluate(x => { window.OCHE.state.view = x; }, v); await page.reload();
+      assert.equal(await page.locator('[data-a="back"]').count(), 1, 'retour sur ' + v);
+    }
+    await page.locator('[data-a="back"]').click();
+    assert.equal(await page.locator('.mode').count(), 9);
     assert.deepEqual(errs, []);
     await ctx.close();
   });

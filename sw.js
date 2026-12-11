@@ -1,6 +1,6 @@
 /* OCHE — service worker : l'application entière fonctionne hors connexion après la première visite.
  * Changer VERSION à chaque déploiement pour forcer la mise à jour des fichiers en cache. */
-const VERSION = 'oche-v2.0.0';
+const VERSION = 'oche-v2.0.1';
 const ASSETS = [
   './', './index.html', './tv.html', './manifest.webmanifest',
   './css/app.css', './css/tv.css',

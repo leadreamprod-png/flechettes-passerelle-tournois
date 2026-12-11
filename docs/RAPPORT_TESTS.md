@@ -7,7 +7,7 @@ Date : 11 décembre 2026 · Environnement : Node 22, Chrome 158 headless (Linux)
 | Catégorie | Résultat |
 |---|---|
 | Tests automatisés des règles (`npm test`) | **23 / 23 réussis** |
-| Tests de bout en bout navigateur (`npm run test:e2e`) | **17 / 17 réussis** |
+| Tests de bout en bout navigateur (`npm run test:e2e`) | **18 / 18 réussis** |
 | Latence iPhone → TV mesurée sur banc local | ~135 ms (hors réseau Internet réel) |
 | Tests sur matériel réel (iPhone, TV, Firebase réel) | **non réalisés — voir la liste ci-dessous** |
 
@@ -38,6 +38,7 @@ Date : 11 décembre 2026 · Environnement : Node 22, Chrome 158 headless (Linux)
 | Rechargement TV : même code, état restauré | ✔ |
 | Sécurité : écriture d'un 2e téléphone refusée, clé illisible, liste des sessions refusée, aucun secret dans le code | ✔ |
 | Fin de leg visible sur TV, leg suivant | ✔ |
+| Navigation : « ‹ Retour » toujours visible en haut des fenêtres, retour Safari et touche Échap restent dans l’app | ✔ |
 | Cricket : tableau des marques sur TV | ✔ |
 | TV 1280×720, 1920×1080, 3840×2160 avec 10 joueurs : aucun débordement | ✔ |
 | Mode spectateur (QR) sur téléphone | ✔ |

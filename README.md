@@ -43,7 +43,7 @@ docs/                    installation, architecture, maintenance, rapport de tes
 
 ```bash
 npm test            # 23 tests des règles (Node ≥ 18, aucune dépendance)
-npm run test:e2e    # 17 scénarios navigateur (nécessite Playwright + Chrome)
+npm run test:e2e    # 18 scénarios navigateur (nécessite Playwright + Chrome)
 ```
 
 Résultats détaillés : [docs/RAPPORT_TESTS.md](docs/RAPPORT_TESTS.md).
