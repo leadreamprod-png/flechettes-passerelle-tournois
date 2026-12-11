@@ -8,7 +8,7 @@ Aucun Mac mini, aucun serveur local et aucun abonnement ne sont nécessaires en 
 |---|---|
 | Jeux | X01 (301 / 501 / 701 / libre, sortie simple ou double, double-in), Cricket, Shanghai, Tour du cadran, Count Up, Halve-It, Killer, Bob's 27, Bermuda |
 | Match | 1 à 10 joueurs, legs et sets (X01, Cricket), tournois à élimination directe (2 à 32 joueurs, exempts automatiques) |
-| Saisie | cible tactile (anneau noir = raté), clavier S/D/T, bouton « Ratés », annulation illimitée (y compris bust, leg et victoire) |
+| Saisie | cible tactile (anneau noir = raté), clavier S/D/T, bouton « Ratés », annulation illimitée (y compris bust, leg et victoire) ; **caméra (expérimental)** : téléphone fixé sur un support, calibration en 4 points, détection automatique des fléchettes, joueur suivant au retrait |
 | Aides | calcul automatique, suggestions de checkout (2 à 170), gestion des busts, annonces vocales facultatives, vibrations |
 | Données | profils persistants, historique, statistiques (moyenne/3, 9 premières, 180/140+/100+, meilleur checkout), sauvegarde/reprise automatique, export/import JSON |
 | TV | page `tv.html` 16:9 en lecture seule, code de session à 6 chiffres, QR code spectateurs, animations (180, bust, leg, victoire), reconnexion automatique |
@@ -31,6 +31,7 @@ js/engine.js             règles des 9 jeux, legs/sets, checkouts, stats (pur, t
 js/app.js                application iPhone (profils, tournoi, historique, réglages)
 js/sync.js               synchronisation REST + SSE (Firebase), BroadcastChannel (local)
 js/tv.js, js/qr.js       écran TV, générateur de QR code sans dépendance
+js/vision.js             détection caméra (calibration, homographie, détection de fléchette)
 js/config.js             adresse publique de la base (aucun secret)
 sw.js, manifest.webmanifest, icons/   PWA hors ligne
 firebase/database.rules.json          règles de sécurité de la base
@@ -42,8 +43,8 @@ docs/                    installation, architecture, maintenance, rapport de tes
 ## Tests
 
 ```bash
-npm test            # 23 tests des règles (Node ≥ 18, aucune dépendance)
-npm run test:e2e    # 18 scénarios navigateur (nécessite Playwright + Chrome)
+npm test            # 28 tests : règles + détection caméra (Node ≥ 18, aucune dépendance)
+npm run test:e2e    # 19 scénarios navigateur (nécessite Playwright + Chrome)
 ```
 
 Résultats détaillés : [docs/RAPPORT_TESTS.md](docs/RAPPORT_TESTS.md).

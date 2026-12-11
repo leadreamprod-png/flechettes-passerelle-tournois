@@ -7,7 +7,8 @@ Date : 11 décembre 2026 · Environnement : Node 22, Chrome 158 headless (Linux)
 | Catégorie | Résultat |
 |---|---|
 | Tests automatisés des règles (`npm test`) | **23 / 23 réussis** |
-| Tests de bout en bout navigateur (`npm run test:e2e`) | **18 / 18 réussis** |
+| Tests de la détection caméra sur images synthétiques | **5 / 5 réussis** · précision 98,7 % sur 149 lancers simulés |
+| Tests de bout en bout navigateur (`npm run test:e2e`) | **19 / 19 réussis** |
 | Latence iPhone → TV mesurée sur banc local | ~135 ms (hors réseau Internet réel) |
 | Tests sur matériel réel (iPhone, TV, Firebase réel) | **non réalisés — voir la liste ci-dessous** |
 
@@ -38,6 +39,7 @@ Date : 11 décembre 2026 · Environnement : Node 22, Chrome 158 headless (Linux)
 | Rechargement TV : même code, état restauré | ✔ |
 | Sécurité : écriture d'un 2e téléphone refusée, clé illisible, liste des sessions refusée, aucun secret dans le code | ✔ |
 | Fin de leg visible sur TV, leg suivant | ✔ |
+| Caméra simulée (vidéo .y4m injectée dans Chrome) : calibration 4 points, T20 · T10 · Bull détectés et saisis, retrait → joueur suivant | ✔ |
 | Navigation : « ‹ Retour » toujours visible en haut des fenêtres, retour Safari et touche Échap restent dans l’app | ✔ |
 | Cricket : tableau des marques sur TV | ✔ |
 | TV 1280×720, 1920×1080, 3840×2160 avec 10 joueurs : aucun débordement | ✔ |
@@ -51,7 +53,14 @@ Anomalies détectées et corrigées pendant les tests : saisie du tournoi effac�
 
 Captures : `tests/report/*.png` · Détail machine : `tests/report/e2e-results.json`.
 
-## 3. Tests matériels restant à réaliser (impossibles à automatiser ici)
+## 3. Détection caméra (expérimental)
+
+- Méthode : calibration par 4 touches (bord extérieur du double au milieu du 20, 6, 3, 11) → homographie ; analyse de la seule zone de la cible (≤ 320 px) ; différence de couleur entre deux images stables ; pointe = extrémité la plus fine de la tache ; retrait des fléchettes = retour à l'image de la cible vide.
+- Vérifié : géométrie exacte, 98,7 % de bons segments sur 149 lancers synthétiques (hors ±3 mm autour des fils), insensibilité à un changement global de lumière et à une main devant la cible, chaîne complète dans Chrome avec une caméra simulée.
+- Corrigé pendant les tests : en niveaux de gris, une fléchette bleue sur un segment rouge disparaissait (précision 24 %) → passage à la comparaison des couleurs ; résolution trop faible (T10 en bord d'anneau lu S10) → analyse recadrée sur la cible.
+- **Non vérifié** : précision sur une vraie cible. Les images synthétiques sont plus simples que la réalité (ombres des fléchettes, reflets, empennages transparents, angle très rasant du support latéral, autofocus). Une fléchette hors cible n'est pas détectée.
+
+## 4. Tests matériels restant à réaliser (impossibles à automatiser ici)
 
 | # | Test | Pourquoi non fait |
 |---|---|---|
@@ -62,5 +71,6 @@ Captures : `tests/report/*.png` · Détail machine : `tests/report/e2e-results.j
 | 5 | Annonces vocales françaises et vibrations sur iPhone | matériel (iOS ne vibre pas depuis le web) |
 | 6 | AirPlay en secours | matériel |
 | 7 | Latence réelle via Internet (4G/5G ↔ Wi-Fi du bar) | réseau réel |
+| 8 | Caméra iPhone sur support : taux de bonnes détections sur 30 lancers réels, éclairage du bar | matériel (cible + support) |
 
 Procédure courte : ouvrir `tv.html` sur la TV, connecter l'iPhone, jouer un 501 à deux joueurs avec un 180, un bust, une annulation ; couper le Wi-Fi de la TV 10 s ; vérifier la reprise.

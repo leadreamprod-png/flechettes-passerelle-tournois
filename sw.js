@@ -1,10 +1,10 @@
 /* OCHE — service worker : l'application entière fonctionne hors connexion après la première visite.
  * Changer VERSION à chaque déploiement pour forcer la mise à jour des fichiers en cache. */
-const VERSION = 'oche-v2.0.1';
+const VERSION = 'oche-v2.0.2';
 const ASSETS = [
   './', './index.html', './tv.html', './manifest.webmanifest',
   './css/app.css', './css/tv.css',
-  './js/config.js', './js/engine.js', './js/sync.js', './js/app.js', './js/tv.js', './js/qr.js',
+  './js/config.js', './js/engine.js', './js/sync.js', './js/app.js', './js/tv.js', './js/qr.js', './js/vision.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
 ];
 self.addEventListener('install', e => {

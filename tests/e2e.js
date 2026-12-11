@@ -347,6 +347,35 @@ const act = async (page, a, v) => {
     }
   });
 
+  await run('Caméra (simulée) : calibration 4 points, 3 fléchettes détectées et saisies, retrait → joueur suivant', async () => {
+    const synth = require('./vision-synth.js');
+    const y4m = path.join(require('os').tmpdir(), 'oche-fake-cam.y4m');
+    require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'make-fake-camera.js'), y4m]);
+    const cb = await pw.chromium.launch({ executablePath: CHROME, args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-video-capture=' + y4m] });
+    const ctx = await cb.newContext(Object.assign({}, IPHONE, { permissions: ['camera'] }));
+    const page = await ctx.newPage(); const errs = []; watchErrors(page, errs);
+    await page.goto(APP);
+    await act(page, 'mode', 'x01');
+    await page.fill('[data-f="player"][data-i="0"]', 'Alice'); await page.fill('[data-f="player"][data-i="1"]', 'Bruno');
+    await act(page, 'start');
+    await act(page, 'input', 'cam');
+    await waitFor(() => page.evaluate(() => { const v = document.querySelector('.cambox video'); return v && v.videoWidth > 0; }), 8000);
+    await act(page, 'camcal');
+    const ov = page.locator('.camov'); const b = await ov.boundingBox();
+    for (const [x, y] of synth.VIEW) await page.mouse.click(b.x + x * b.width, b.y + y * b.height);
+    assert.ok(await page.evaluate(() => Array.isArray(window.OCHE.state.prefs.camCal)), 'calibration enregistrée');
+    await page.screenshot({ path: path.join(OUT, 'iphone-camera-calibree.png'), fullPage: true });
+    await waitFor(() => page.evaluate(() => window.OCHE.state.game.turn.shots.length === 3 || window.OCHE.state.game.current === 1), 25000, 200);
+    const shots = await page.evaluate(() => { const g = window.OCHE.state.game; const h = g.history.find(v => v.player === 0); return (h ? h.darts : g.turn.shots).map(d => d.s + 'x' + d.m); });
+    assert.deepEqual(shots, ['20x3', '10x3', '25x2'], 'fléchettes détectées : ' + shots.join(' '));
+    await page.screenshot({ path: path.join(OUT, 'iphone-camera-detection.png'), fullPage: true });
+    await waitFor(() => page.evaluate(() => window.OCHE.state.game.current === 1), 15000, 200);
+    assert.equal(await page.evaluate(() => window.OCHE.state.game.players[0].score), 361);
+    await act(page, 'camstop');
+    assert.deepEqual(errs, []);
+    await cb.close();
+  });
+
   if (tvCtx) await tvCtx.close(); if (phoneCtx) await phoneCtx.close();
   await browser.close(); mock.close(); web.close();
   const ok = results.filter(r => r.ok && !r.info).length, ko = results.filter(r => !r.ok).length;

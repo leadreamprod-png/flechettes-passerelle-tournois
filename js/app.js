@@ -13,7 +13,7 @@
       v: 2, view: 'home',
       setup: { mode: 'x01', base: 501, doubleOut: true, doubleIn: false, rounds: 7, lives: 3, legs: 1, sets: 1, players: ['Joueur 1', 'Joueur 2'] },
       game: null, undo: [], results: [], profiles: [], tournament: null,
-      prefs: { voice: false, vibrate: true, autoNext: false, input: 'board', dbUrl: '' },
+      prefs: { voice: false, vibrate: true, autoNext: false, input: 'board', dbUrl: '', camCal: null, camAutoNext: true },
       tv: { code: '', key: '' }, mult: 1
     };
   }
@@ -336,8 +336,8 @@
         <div class="cur"><div><div class="who">${esc(cur.name)}</div><div class="sub">${g.turn ? g.turn.shots.length : 0}/3 fléchettes${g.mode === 'killer' ? ' · votre n° ' + cur.killerNumber : ''}</div></div>
           ${t !== null ? `<span class="tag">🎯 ${esc(E.fmtTarget(t))}</span>` : co ? `<span class="tag co">${esc(co.join(' · '))}</span>` : ''}</div>
         ${cricket}
-        <div class="boardbox" style="margin-top:10px"><div class="tabs"><button data-a="input" data-v="board" class="${state.prefs.input === 'board' ? 'on' : ''}">◎ Cible</button><button data-a="input" data-v="keys" class="${state.prefs.input === 'keys' ? 'on' : ''}">▦ Clavier</button></div>
-          ${state.prefs.input === 'keys' ? keypad(g) : board() + `<div style="display:flex;gap:6px;justify-content:center;margin-top:6px"><button class="btn" style="min-height:42px" data-d="0,1">Raté</button></div>`}</div>
+        <div class="boardbox" style="margin-top:10px"><div class="tabs"><button data-a="input" data-v="board" class="${state.prefs.input === 'board' ? 'on' : ''}">◎ Cible</button><button data-a="input" data-v="keys" class="${state.prefs.input === 'keys' ? 'on' : ''}">▦ Clavier</button><button data-a="input" data-v="cam" class="${state.prefs.input === 'cam' ? 'on' : ''}">📷 Caméra</button></div>
+          ${state.prefs.input === 'keys' ? keypad(g) : state.prefs.input === 'cam' ? camPanel() : board() + `<div style="display:flex;gap:6px;justify-content:center;margin-top:6px"><button class="btn" style="min-height:42px" data-d="0,1">Raté</button></div>`}</div>
       </div><div class="right">
         <div class="shots">${[0, 1, 2].map(i => `<div class="shot ${g.turn && g.turn.shots[i] ? 'f' : ''}">${g.turn && g.turn.shots[i] ? E.dartLabel(g.turn.shots[i]) : '—'}</div>`).join('')}<div class="vtot num">${g.turn && g.turn.bust ? '✕' : tot}</div></div>
         <div class="acts"><button class="btn" data-a="undo" ${state.undo.length ? '' : 'disabled'}>↶ Annuler</button><button class="btn" data-a="fill">Ratés</button><button class="btn primary" data-a="next" ${g.finished ? 'disabled' : ''}>${g.turn && g.turn.bust ? 'BUST · suivant' : 'Suivant →'}</button></div>
@@ -422,7 +422,7 @@
         <input id="dburl" class="field" style="margin-top:10px" placeholder="https://xxx-default-rtdb.europe-west1.firebasedatabase.app" value="${esc(p.dbUrl)}" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button class="btn full" style="margin-top:8px" data-a="dbsave">Enregistrer l’adresse</button></section>
       <section class="panel"><h3>Données</h3><button class="btn full" data-a="export">Exporter une sauvegarde (.json)</button><label class="btn full" style="margin-top:8px">Importer une sauvegarde<input type="file" id="imp" accept="application/json,.json" hidden></label><button class="btn danger full" style="margin-top:8px" data-a="wipe">Tout effacer</button></section>
-      <div class="foot">OCHE v2.0.1 · <a style="color:var(--muted)" href="tv.html">écran TV</a></div></main>`;
+      <div class="foot">OCHE v2.0.2 · <a style="color:var(--muted)" href="tv.html">écran TV</a></div></main>`;
   }
 
   function render() {
@@ -435,7 +435,153 @@
     updateTvPill();
     if (focus) { const el = root.querySelector(`[data-f="${focus.f}"]${focus.i !== undefined ? `[data-i="${focus.i}"]` : ''}`); if (el) { el.focus(); try { el.setSelectionRange(focus.pos, focus.pos); } catch (_) {} } }
     const imp = $('#imp'); if (imp) imp.onchange = importFile;
+    Cam.mount();
   }
+
+
+  /* ---------------- caméra (expérimental) ---------------- */
+  function camPanel() {
+    const c = Cam.info();
+    return `<div class="cam">
+      <div id="camslot" class="camslot"></div>
+      <div class="camstat ${c.cls}">${esc(c.text)}</div>
+      <div class="camacts">
+        ${c.running ? `<button class="btn" data-a="camcal">${state.prefs.camCal ? 'Recalibrer' : 'Calibrer (4 points)'}</button><button class="btn" data-a="camreset">Recaler</button><button class="btn ghost" data-a="camstop">Arrêter</button>`
+                    : `<button class="btn primary full" data-a="camstart">Activer la caméra</button>`}
+      </div>
+      <div class="toggle" style="border:0;padding:8px 2px"><div class="small">Joueur suivant quand les fléchettes sont retirées</div><button class="sw ${state.prefs.camAutoNext ? 'on' : ''}" data-a="camauto" role="switch" aria-checked="${!!state.prefs.camAutoNext}" aria-label="Joueur suivant automatique"></button></div>
+      <p class="small dim">Expérimental. Fixez le téléphone (support latéral ou trépied), calibrez, puis lancez. Chaque fléchette détectée est saisie ; une erreur se corrige avec « Annuler » puis la cible. Une fléchette hors cible n’est pas vue : touchez « Ratés ».</p>
+    </div>`;
+  }
+  const Cam = (function () {
+    const V = window.OcheVision;
+    const STEPS = ['au milieu du 20 (en haut)', 'au milieu du 6 (à droite)', 'au milieu du 3 (en bas)', 'au milieu du 11 (à gauche)'];
+    let stream = null, timer = null, det = null, box = null, video = null, overlay = null, work = null, wake = null;
+    let calib = null, calPts = [], status = 'off', lastTip = null, lastLabel = '', error = '';
+    function cal() { return state.prefs.camCal ? V.calibrate(state.prefs.camCal) : null; }
+    function ensureBox() {
+      if (box) return;
+      box = document.createElement('div'); box.className = 'cambox';
+      video = document.createElement('video'); video.setAttribute('playsinline', ''); video.muted = true; video.autoplay = true;
+      overlay = document.createElement('canvas'); overlay.className = 'camov';
+      box.appendChild(video); box.appendChild(overlay);
+      overlay.addEventListener('click', onTap);
+      work = document.createElement('canvas');
+    }
+    function info() {
+      if (error) return { cls: 'bad', text: error, running: false };
+      if (!stream) return { cls: '', text: 'Caméra arrêtée', running: false };
+      if (calib) return { cls: 'warn', text: `Calibration ${calPts.length + 1}/4 : touchez le bord extérieur du double ${STEPS[calPts.length]}`, running: true };
+      if (!state.prefs.camCal) return { cls: 'warn', text: 'Calibration nécessaire : touchez « Calibrer »', running: true };
+      if (status === 'moving') return { cls: 'warn', text: 'Mouvement…', running: true };
+      return { cls: 'ok', text: lastLabel ? 'Dernière détection : ' + lastLabel : 'Prêt — lancez', running: true };
+    }
+    function setStat() { const el = document.querySelector('.camstat'); if (el) { const i = info(); el.className = 'camstat ' + i.cls; el.textContent = i.text; } }
+    function mount() {
+      const slot = document.getElementById('camslot');
+      if (slot && box) { slot.appendChild(box); draw(); }
+      else if (!slot && stream && !(state.view === 'game' && state.prefs.input === 'cam')) stop();
+    }
+    async function start() {
+      error = '';
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { error = 'Caméra indisponible dans ce navigateur (HTTPS requis)'; render(); return; }
+      ensureBox();
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+      } catch (e) { error = e && e.name === 'NotAllowedError' ? 'Accès à la caméra refusé (Réglages iPhone → Safari → Caméra)' : 'Caméra impossible à ouvrir'; stream = null; render(); return; }
+      video.srcObject = stream;
+      try { await video.play(); } catch (_) {}
+      det = new V.Detector(); roi = null;
+      if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { wake = l; }).catch(() => {});
+      clearInterval(timer); timer = setInterval(tick, 125);
+      render();
+    }
+    function stop() {
+      clearInterval(timer); timer = null;
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      stream = null; calib = null; status = 'off';
+      if (wake) { try { wake.release(); } catch (_) {} wake = null; }
+    }
+    // Zone analysée : la cible seule (d'après la calibration), à 320 px de côté maximum.
+    let roi = null;
+    function computeRoi() {
+      const c = cal(); roi = null;
+      if (!c || !video || !video.videoWidth) return;
+      const pts = V.outline(c, 32).rings[4];
+      let x0 = 1, y0 = 1, x1 = 0, y1 = 0;
+      pts.forEach(([x, y]) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
+      const mx = (x1 - x0) * 0.25, my = (y1 - y0) * 0.25;
+      x0 = Math.max(0, x0 - mx); y0 = Math.max(0, y0 - my); x1 = Math.min(1, x1 + mx); y1 = Math.min(1, y1 + my);
+      roi = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+      const local = state.prefs.camCal.map(([x, y]) => [(x - roi.x) / roi.w, (y - roi.y) / roi.h]);
+      det.setCalibration(V.calibrate(local)); det.reset();
+    }
+    function tick() {
+      if (!stream || !video.videoWidth || calib) return;
+      if (state.prefs.camCal && !roi) computeRoi();
+      const r = roi || { x: 0, y: 0, w: 1, h: 1 };
+      const sw = r.w * video.videoWidth, sh = r.h * video.videoHeight;
+      const k = Math.min(1, 320 / Math.max(sw, sh)) || 1;
+      const W = Math.max(16, Math.round(sw * k)), H = Math.max(16, Math.round(sh * k));
+      if (work.width !== W || work.height !== H) { work.width = W; work.height = H; }
+      const ctx = work.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(video, r.x * video.videoWidth, r.y * video.videoHeight, sw, sh, 0, 0, W, H);
+      const evs = det.feed(ctx.getImageData(0, 0, W, H).data, W, H);
+      evs.forEach(e => { if (e.tip) e.tip = [r.x + e.tip[0] * r.w, r.y + e.tip[1] * r.h]; onEvent(e); });
+    }
+    function onEvent(e) {
+      if (e.type === 'moving') { status = 'moving'; setStat(); return; }
+      if (e.type === 'stable') { status = 'ready'; setStat(); return; }
+      const g = state.game; if (!g) return;
+      if (e.type === 'dart' && e.dart) {
+        lastTip = e.tip; lastLabel = E.dartLabel(e.dart) + (e.confident ? '' : ' (à vérifier)');
+        if (E.canThrow(g)) { throwDart(e.dart.s, e.dart.m); toast('📷 ' + lastLabel); }
+        draw(); setStat();
+      } else if (e.type === 'cleared') {
+        lastTip = null; lastLabel = ''; draw();
+        if (!state.prefs.camAutoNext) return;
+        if (g.legOver && !g.finished) { nextTurn(); return; }
+        if (!g.finished && g.turn && g.turn.shots.length > 0) {
+          if (E.canThrow(g)) { snapshot(); while (E.canThrow(g) && g.turn.shots.length < 3) E.throwDart(g, { s: 0, m: 1 }); afterAction(); }
+          nextTurn();
+        }
+      }
+    }
+    function startCalibration() { if (!stream) return; calib = true; calPts = []; lastTip = null; render(); }
+    function onTap(ev) {
+      if (!calib) return;
+      const r = overlay.getBoundingClientRect();
+      calPts.push([(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height]);
+      vibrate(10);
+      if (calPts.length === 4) {
+        const c = V.calibrate(calPts);
+        calib = null;
+        if (!c) { toast('Calibration incohérente : recommencez en suivant l’ordre 20, 6, 3, 11'); calPts = []; }
+        else { state.prefs.camCal = calPts.map(p => p.slice()); save(); roi = null; computeRoi(); toast('Calibration enregistrée : vérifiez que le contour vert suit la cible'); }
+        calPts = [];
+      }
+      draw(); setStat();
+    }
+    function resetRef() { if (det) det.reset(); lastTip = null; lastLabel = ''; draw(); setStat(); toast('Référence recalée sur la cible actuelle'); }
+    function draw() {
+      if (!overlay || !box) return;
+      const w = overlay.clientWidth, h = overlay.clientHeight; if (!w || !h) return;
+      const dpr = window.devicePixelRatio || 1; overlay.width = w * dpr; overlay.height = h * dpr;
+      const x = overlay.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+      const c = cal();
+      if (c && !calib) {
+        const o = V.outline(c);
+        x.strokeStyle = 'rgba(200,255,46,.75)'; x.lineWidth = 1.5;
+        o.rings.forEach(ring => { x.beginPath(); ring.forEach((p, i) => i ? x.lineTo(p[0] * w, p[1] * h) : x.moveTo(p[0] * w, p[1] * h)); x.stroke(); });
+        x.strokeStyle = 'rgba(200,255,46,.35)'; o.wires.forEach(([a, b]) => { x.beginPath(); x.moveTo(a[0] * w, a[1] * h); x.lineTo(b[0] * w, b[1] * h); x.stroke(); });
+      }
+      x.fillStyle = '#ff4d4f';
+      calPts.forEach((p, i) => { x.beginPath(); x.arc(p[0] * w, p[1] * h, 6, 0, 7); x.fill(); x.fillText(String(i + 1), p[0] * w + 8, p[1] * h - 8); });
+      if (lastTip) { x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(lastTip[0] * w, lastTip[1] * h, 9, 0, 7); x.stroke(); }
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && stream) { stop(); render(); } });
+    return { start, stop, mount, info, startCalibration, resetRef, get running() { return !!stream; } };
+  })();
 
   /* ---------------- données ---------------- */
   function exportData() {
@@ -474,7 +620,12 @@
       case 'shuffle': s.players.sort(() => Math.random() - .5); save(); render(); break;
       case 'start': startGame(); break;
       case 'mult': state.mult = Number(v); render(); break;
-      case 'input': state.prefs.input = v; save(); render(); break;
+      case 'input': state.prefs.input = v; save(); render(); if (v === 'cam') Cam.start(); break;
+      case 'camcal': Cam.startCalibration(); break;
+      case 'camreset': Cam.resetRef(); break;
+      case 'camstop': Cam.stop(); render(); break;
+      case 'camstart': Cam.start(); break;
+      case 'camauto': state.prefs.camAutoNext = !state.prefs.camAutoNext; save(); render(); break;
       case 'next': nextTurn(); break;
       case 'fill': { const g = state.game; if (!E.canThrow(g)) return; snapshot(); while (E.canThrow(g) && g.turn.shots.length < 3) E.throwDart(g, { s: 0, m: 1 }); afterAction(); break; }
       case 'undo': undo(); break;
