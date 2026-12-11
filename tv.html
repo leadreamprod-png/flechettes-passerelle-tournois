@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07080a">
+<meta name="description" content="OCHE — écran des scores pour TV">
+<title>OCHE — Écran TV</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/tv.css">
+</head>
+<body>
+<div id="tv"></div>
+<noscript>Le navigateur de cette TV doit autoriser JavaScript.</noscript>
+<script src="js/config.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/tv.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>

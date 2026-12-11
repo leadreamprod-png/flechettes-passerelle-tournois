@@ -1,0 +1,12 @@
+{
+  "name": "oche-darts",
+  "version": "2.0.0",
+  "private": true,
+  "description": "OCHE — application de fléchettes (PWA iPhone + écran TV synchronisé)",
+  "scripts": {
+    "test": "node --test tests/engine.test.js",
+    "test:e2e": "node tests/e2e.js",
+    "dev": "node tests/mock-firebase.js"
+  },
+  "license": "UNLICENSED"
+}

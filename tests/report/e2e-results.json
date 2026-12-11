@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-11T00:20:09.254Z",
+  "browser": "Chrome headless",
+  "passed": 17,
+  "failed": 0,
+  "results": [
+    {
+      "name": "iPhone : accueil sans erreur, 9 modes affichés, pas de débordement horizontal",
+      "ok": true,
+      "ms": 501
+    },
+    {
+      "name": "iPhone : partie 501 complète via la cible tactile, annulation, persistance après rechargement",
+      "ok": true,
+      "ms": 1461
+    },
+    {
+      "name": "iPhone : les 9 modes démarrent et acceptent une saisie (clavier inclus)",
+      "ok": true,
+      "ms": 3507
+    },
+    {
+      "name": "Erreurs de saisie : code TV invalide, 4e fléchette refusée, nom vide remplacé",
+      "ok": true,
+      "ms": 431
+    },
+    {
+      "name": "mesure : latence iPhone → TV (banc local)",
+      "ok": true,
+      "ms": 135,
+      "info": "135 ms"
+    },
+    {
+      "name": "Synchronisation iPhone → TV entre deux navigateurs (code à 6 chiffres)",
+      "ok": true,
+      "ms": 7477
+    },
+    {
+      "name": "Coupure réseau : panne serveur 5 s pendant le jeu, reconnexion automatique des deux côtés",
+      "ok": true,
+      "ms": 6273
+    },
+    {
+      "name": "Coupure réseau côté iPhone (mode avion simulé) puis retour",
+      "ok": true,
+      "ms": 320
+    },
+    {
+      "name": "TV : rechargement de la page → même code, état restauré immédiatement",
+      "ok": true,
+      "ms": 121
+    },
+    {
+      "name": "Sécurité : un autre téléphone ne peut pas écrire sur une session déjà prise",
+      "ok": true,
+      "ms": 8
+    },
+    {
+      "name": "Legs : fin de leg affichée sur la TV, leg suivant",
+      "ok": true,
+      "ms": 392
+    },
+    {
+      "name": "Cricket affiché sur la TV (tableau des marques)",
+      "ok": true,
+      "ms": 210
+    },
+    {
+      "name": "Écrans TV : 1280×720, 1920×1080, 3840×2160 et 10 joueurs sans débordement",
+      "ok": true,
+      "ms": 472
+    },
+    {
+      "name": "Spectateur : la page TV en mode « watch » s’affiche sur un téléphone",
+      "ok": true,
+      "ms": 301
+    },
+    {
+      "name": "Tournoi : 3 joueurs (exempt), match joué, vainqueur propagé, annulation retirée du tableau",
+      "ok": true,
+      "ms": 536
+    },
+    {
+      "name": "Mode local sans serveur : iPhone → onglet TV du même navigateur (BroadcastChannel)",
+      "ok": true,
+      "ms": 644
+    },
+    {
+      "name": "Hors connexion : après une visite, l’app et l’écran TV se rechargent sans réseau (service worker)",
+      "ok": true,
+      "ms": 1023
+    },
+    {
+      "name": "Aucune dépendance au Mac mini ni au réseau local dans les fichiers de production",
+      "ok": true,
+      "ms": 2
+    }
+  ]
+}

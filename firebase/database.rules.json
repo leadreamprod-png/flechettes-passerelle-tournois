@@ -1,0 +1,21 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sessions": {
+      "$code": {
+        ".read": "$code.matches(/^[0-9]{6}$/)",
+        ".write": "$code.matches(/^[0-9]{6}$/) && newData.parent().parent().child('w/' + $code + '/k').isString() && (!root.child('w/' + $code + '/k').exists() || root.child('w/' + $code + '/k').val() === newData.parent().parent().child('w/' + $code + '/k').val())",
+        ".validate": "newData.hasChildren(['v', 't']) && newData.child('t').isNumber()"
+      }
+    },
+    "w": {
+      "$code": {
+        "k": {
+          ".read": false,
+          ".write": "$code.matches(/^[0-9]{6}$/) && newData.isString() && newData.val().length >= 16 && newData.val().length <= 64 && (!data.exists() || data.val() === newData.val())"
+        }
+      }
+    }
+  }
+}
